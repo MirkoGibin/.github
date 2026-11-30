@@ -1,0 +1,45 @@
+name: Incident
+description: Something failed in production and users were, or could have been, affected.
+labels: [incident, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open this as soon as the failure is noticed, even before the cause is known. Record the timeline, hypotheses and evidence as comments while working. Every follow-up becomes a sub-issue. The issue closes when the fix is verified in use.
+
+        This repository may be public: write nothing private here.
+  - type: textarea
+    id: symptom
+    attributes:
+      label: Symptom
+      description: What users see, when it started, how often.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: First evidence
+      description: Logs, measurements, what has been checked so far.
+  - type: textarea
+    id: postmortem
+    attributes:
+      label: Postmortem
+      description: Filled in when the cause is known. Blameless.
+      value: |
+        ### Timeline
+
+        ### Cause
+
+        ### Fix
+
+        ### What went well / badly / where we were lucky
+
+        ### Follow-ups (sub-issues)
+
+        ### Verification

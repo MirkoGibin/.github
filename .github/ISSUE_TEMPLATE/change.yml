@@ -1,0 +1,25 @@
+name: Change
+description: New behaviour, an improvement or a removal.
+labels: [change, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: "This repository may be public: write nothing private here (secrets, personal data, private details of the project)."
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is missing or wrong today, and for whom.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Including doing nothing.

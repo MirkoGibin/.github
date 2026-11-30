@@ -1,0 +1,32 @@
+name: Decision
+description: A choice to make before work can go on. Usually ends in a decision record.
+labels: [decision, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: "This repository may be public: write nothing private here."
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and forces
+      description: What matters for this choice.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: Each with its pros and cons.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Decision
+      description: Filled in when decided, with a link to the decision record in docs/adr/ if one is written.

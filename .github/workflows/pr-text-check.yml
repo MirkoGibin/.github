@@ -1,0 +1,57 @@
+# Reusable check: fails when the title, the body or a commit message of a pull
+# request contains a private term. The terms are the caller's secret
+# PRIVATE_PATTERNS, one per line, matched as fixed strings ignoring case. The
+# output names the field that matched, never the term.
+#
+# Pull request text reaches the script only through environment variables,
+# never by expression interpolation inside `run`, so it cannot inject commands.
+name: PR text check
+
+on:
+  workflow_call:
+    secrets:
+      PRIVATE_PATTERNS:
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  scan:
+    name: scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scan title, body and commit messages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PATTERNS: ${{ secrets.PRIVATE_PATTERNS }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          patterns="$RUNNER_TEMP/patterns"
+          printf '%s\n' "$PATTERNS" | sed '/^[[:space:]]*$/d' > "$patterns"
+          if [ ! -s "$patterns" ]; then
+            echo "::error::The secret PRIVATE_PATTERNS is missing or empty"
+            exit 1
+          fi
+          fail=0
+          check() { # check <label> <text>
+            if printf '%s' "$2" | grep -qiFf "$patterns"; then
+              echo "::error::$1 contains a private term"
+              fail=1
+            else
+              echo "ok: $1"
+            fi
+          }
+          check "title" "$TITLE"
+          check "body" "${BODY:-}"
+          gh api --paginate "repos/$REPO/pulls/$PR/commits" --jq '.[].sha' > "$RUNNER_TEMP/shas"
+          while read -r sha; do
+            msg=$(gh api "repos/$REPO/commits/$sha" --jq '.commit.message')
+            check "commit ${sha:0:7} message" "$msg"
+          done < "$RUNNER_TEMP/shas"
+          exit "$fail"
