@@ -2,15 +2,24 @@
 # Brings a GitHub repository in line with WAY_OF_WORKING.md (sections 3, 5, 6).
 # Safe to run again: it creates or updates, never deletes.
 #
-#   scripts/setup-repo.sh OWNER/REPO [EXTRA_REQUIRED_CHECK ...]
+#   scripts/setup-repo.sh [--prune-default-labels] OWNER/REPO [EXTRA_REQUIRED_CHECK ...]
 #
 # The text check "text-check / scan" is always required; pass the names of the
 # repository's own CI checks as extra arguments, e.g. "test / test".
+#
+# --prune-default-labels deletes the labels GitHub creates in every new
+# repository, which overlap with the way of working's own, but only those that
+# no issue or pull request uses. It is the one thing this script deletes.
 # The secret PRIVATE_PATTERNS is set separately (WAY_OF_WORKING.md, section 10).
 set -euo pipefail
 
+prune=false
+if [[ ${1:-} == --prune-default-labels ]]; then
+  prune=true
+  shift
+fi
 if [[ $# -lt 1 || $1 != */* ]]; then
-  echo "usage: $0 OWNER/REPO [EXTRA_REQUIRED_CHECK ...]" >&2
+  echo "usage: $0 [--prune-default-labels] OWNER/REPO [EXTRA_REQUIRED_CHECK ...]" >&2
   exit 2
 fi
 repo=$1
@@ -33,6 +42,22 @@ verifying|0e8a16|Merged and released; waits for a check in real use
 priority-high|e11d21|Next to be worked on; for incidents, now
 priority-low|c5def5|Backlog
 LABELS
+
+if $prune; then
+  echo "== GitHub default labels"
+  existing=$(gh label list -R "$repo" --limit 200 --json name --jq '.[].name')
+  for name in accessibility documentation duplicate enhancement "good first issue" "help wanted" invalid question wontfix; do
+    grep -qxF "$name" <<<"$existing" || continue
+    used=$(( $(gh issue list -R "$repo" --state all --label "$name" --limit 1 --json number --jq length) \
+           + $(gh pr list -R "$repo" --state all --label "$name" --limit 1 --json number --jq length) ))
+    if (( used > 0 )); then
+      echo "  kept: $name (still used by an issue or pull request)"
+    else
+      gh label delete "$name" -R "$repo" --yes >/dev/null
+      echo "  deleted: $name"
+    fi
+  done
+fi
 
 echo "== merge settings"
 gh api -X PATCH "repos/$repo" \
