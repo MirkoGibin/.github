@@ -117,6 +117,7 @@ Markdown Architectural Decision Records (MADR), kept short: `docs/adr/NNNN-short
 - **Size:** one purpose. A refactor needed by a fix goes in its own pull request first.
 - **Self-review:** read the whole diff on GitHub before merging, as a reviewer would. A review by a coding agent may help, and is recorded in the pull request, but it does not count as approval.
 - **Merge:** squash merge only, so each pull request is one commit on `main`. The pull request page keeps the individual commits and the discussion.
+- **Auto-merge:** once the owner approves a pull request whose checks are still running, it may be set to auto-merge (squash). GitHub merges it when the required checks pass, and never before.
 
 Deviation: well-known projects require at least one human approval. With one person this is impossible, so the required checks and the self-review stand in for it.
 
@@ -162,7 +163,7 @@ An incident is a failure users noticed or could have noticed: wrong data shown, 
 The same rules apply to agents, with these additions:
 
 - An agent starts by finding or opening the issue, and works on a branch.
-- An agent never pushes to `main`, never merges, and never deploys without the owner's explicit yes in the conversation.
+- An agent never pushes to `main`, never merges (setting auto-merge counts as merging), and never deploys without the owner's explicit yes in the conversation.
 - Anything published (issues, comments, pull requests) is shown to the owner first when it is drafted from private material, and is checked against the repository's privacy rules.
 - Analysis done in a session is written into the issue before the session ends, so the next session, human or agent, does not depend on the chat.
 
@@ -191,7 +192,7 @@ On the owner's workstation, the agent's user-level instructions (`~/.claude/CLAU
 
 | File | Use |
 |---|---|
-| `scripts/setup-repo.sh [--prune-default-labels] OWNER/REPO [CHECK...]` | Creates or updates the labels of section 3, sets squash merge only with the pull request title as commit message and automatic deletion of merged branches, and applies the ruleset of section 6 requiring the text check plus any other check names given. With `--prune-default-labels` it also deletes the labels GitHub creates in every new repository, except those still used by an issue or pull request |
+| `scripts/setup-repo.sh [--prune-default-labels] OWNER/REPO [CHECK...]` | Creates or updates the labels of section 3, sets squash merge only with the pull request title as commit message, automatic deletion of merged branches and auto-merge, and applies the ruleset of section 6 requiring the text check plus any other check names given. With `--prune-default-labels` it also deletes the labels GitHub creates in every new repository, except those still used by an issue or pull request |
 | `templates/pr-text-check-caller.yml` | Copied to `.github/workflows/` of the repository |
 | `templates/adr-template.md` | Copied to `docs/adr/0000-template.md` |
 
