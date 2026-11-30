@@ -62,9 +62,9 @@ fi
 echo "== merge settings"
 gh api -X PATCH "repos/$repo" \
   -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
-  -F delete_branch_on_merge=true \
+  -F delete_branch_on_merge=true -F allow_auto_merge=true \
   -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY >/dev/null
-echo "  squash only, PR title as commit message, merged branches deleted"
+echo "  squash only, PR title as commit message, merged branches deleted, auto-merge allowed"
 
 echo "== ruleset 'default-branch'"
 required=$(printf '%s\n' "${checks[@]}" | python3 -c 'import json,sys; print(json.dumps([{"context": l.strip()} for l in sys.stdin if l.strip()]))')
