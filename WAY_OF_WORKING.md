@@ -191,7 +191,7 @@ On the owner's workstation, the agent's user-level instructions (`~/.claude/CLAU
 
 | File | Use |
 |---|---|
-| `scripts/setup-repo.sh OWNER/REPO [CHECK...]` | Creates or updates the labels of section 3, sets squash merge only with the pull request title as commit message and automatic deletion of merged branches, and applies the ruleset of section 6 requiring the text check plus any other check names given |
+| `scripts/setup-repo.sh [--prune-default-labels] OWNER/REPO [CHECK...]` | Creates or updates the labels of section 3, sets squash merge only with the pull request title as commit message and automatic deletion of merged branches, and applies the ruleset of section 6 requiring the text check plus any other check names given. With `--prune-default-labels` it also deletes the labels GitHub creates in every new repository, except those still used by an issue or pull request |
 | `templates/pr-text-check-caller.yml` | Copied to `.github/workflows/` of the repository |
 | `templates/adr-template.md` | Copied to `docs/adr/0000-template.md` |
 
@@ -199,7 +199,7 @@ Steps for a new or existing repository:
 
 1. Add the caller workflow, the repository's own CI workflow and `docs/adr/`, through a pull request (or the initial commit, see section 11).
 2. Set the secret, reading the patterns from files outside every repository so they are never printed or tracked: `cat <pattern files> | gh secret set PRIVATE_PATTERNS -R OWNER/REPO`.
-3. Run `scripts/setup-repo.sh OWNER/REPO <CI check names>`.
+3. Run `scripts/setup-repo.sh --prune-default-labels OWNER/REPO <CI check names>`.
 4. Write the repository's `CLAUDE.md`: its own rules (privacy, commands, known problems) and a link to this document.
 5. The issue and pull request templates come from `MirkoGibin/.github`. A repository that adds its own issue templates loses all the defaults: copy them first.
 
